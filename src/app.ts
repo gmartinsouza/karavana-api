@@ -6,6 +6,7 @@ import { veiculoRoutes } from "./routes/veiculo.routes";
 import { abastecimentoRoutes } from "./routes/abastecimento.routes";
 import { manutencaoRoutes } from "./routes/manutencao.routes";
 import { revisaoRoutes } from "./routes/revisao.routes";
+import { prisma } from "./lib/prisma";
 
 export function buildApp(){
     const app = Fastify({logger: process.env.NODE_ENV !== "test"})
@@ -17,6 +18,11 @@ export function buildApp(){
     app.register(jwt, {secret: process.env.JWT_SECRET})
 
     app.setErrorHandler(errorHandler)
+
+    app.get('/health', async() =>{
+        await prisma.$queryRaw`SELECT 1`
+        return {status: "ok"}
+    })// consulta extremamente simples que roda em qualquer banco de dados pra ver se está funcionando
 
     app.register(authRoutes, {prefix: "/auth"})
     app.register(veiculoRoutes, { prefix: "/veiculos" })
