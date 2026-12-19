@@ -1,11 +1,11 @@
-FROM oven/bun:1.4.5:alpine 
+FROM oven/bun:1.4.5-alpine 
 # linux com bun na versão 1.4.5
 
 WORKDIR /app 
-COPY package.json bun lock./ 
+COPY package.json bun.lock ./
 # pasta de trabalho dentro da imagem
 
-RUN bun install frozen-lockfile 
+RUN bun install --frozen-lockfile 
 #instala a versão que está no bun.lock
 
 COPY . . 
@@ -23,5 +23,5 @@ EXPOSE 4000
 USER bun 
 # roda a api com um user comum e não root 
 
-CMD ["sh", "-c", "bunx prisma migrate deploy && bun src/server.ts]
+CMD ["sh", "-c", "bunx prisma migrate deploy && bun src/server.ts"]
 # ao iniciar, executa a migration e depois inicia a api 
