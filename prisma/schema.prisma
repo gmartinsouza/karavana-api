@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// tipo de manutenção: troca de peça (pneu, bateria...) ou serviço (alinhamento, mão de obra...)
+enum TipoManutencao {
+  PECA
+  SERVICO
+}
+
+//lista fechada de valores, mesma coisa de um sgbd normal
+enum Combustivel{
+  GASOLINA
+  ETANOL
+  DIESEL
+  FLEX
+}
+
+model Usuario {
+  id        String   @id @default(uuid())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  criadoEm  DateTime @default(now())
+
+  veiculos Veiculo[]
+  // veiculos com o v minusculo: é a forma de chamar esse campo 
+  // esse campo é um vetor de "objeto" Veiculo, ou seja, todo usuário possui uma lista de veículos  
+
+  @@map("usuarios")
+}
+
+model Veiculo {
+  id String @id @default(uuid())
+  marca String 
+  modelo String
+  ano Int
+  placa String 
+  combustivel Combustivel
+  kmAtual Int
+
+  usuarioId String
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  // ao invés de cacade poderia ser 
+  //   -> Restrict(não pode apagar o user enquanto ele ainda tem veículos)
+  //   -> SetNUll(os veículos ficam sem "dono")
+  // usuario: nome utilizado para chegar ao dono
+  // Usuario: o tipo -> aponta para um registro do tipo Usuario 
+  //@relation: usuarioId é uma FK de Pk da tabela usuário da coluna id
+
+  criadoEm DateTime @default(now()) 
+  // recebe a data e a hora de agora 
+
+  atualizadoEm DateTime @updatedAt
+  // Na hora de Criar:
+  //    -> recebe a hora e data de agora
+
+  // Na hora de atualizar:
+  //    -> o Prisma troca sozinho pela hora de edição <no caso, em um PUT>
+
+
+
+  abastecimentos Abastecimento[]
+  manutencoes    Manutencao[]
+  revisoes       Revisao[]
+  // o outro lado das relações: um veículo tem vários abastecimentos, manutenções e revisões
+
+  @@unique([usuarioId, placa])
+
+  @@map("veiculos")
+  // forma de interagir com essa tabela utilizando o prisma
+  // prisma.veiculos.findMany({where: {id}})
+}
+
+model Abastecimento {
+  id         String   @id @default(uuid())
+
+  veiculoId  String
+  veiculo    Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+  // mesma ideia do Veiculo -> Usuario: apagar o carro apaga os abastecimentos dele
+
+  data       DateTime @db.Date          // só o dia, sem hora
+  litros     Decimal  @db.Decimal(7, 3) // 7 dígitos no total, 3 depois da vírgula
+  precoLitro Decimal  @db.Decimal(6, 3)
+  valorTotal Decimal  @db.Decimal(10, 2) // calculado pelo servidor: litros x precoLitro
+  km         Int
+  posto      String?                    // o ? deixa o campo opcional (NULL no banco)
+
+  criadoEm   DateTime @default(now())
+
+  @@map("abastecimentos")
+}
+
+model Manutencao {
+  id        String         @id @default(uuid())
+
+  veiculoId String
+  veiculo   Veiculo        @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+
+  tipo      TipoManutencao
+  descricao String
+  data      DateTime       @db.Date
+  km        Int
+  valor     Decimal        @db.Decimal(10, 2)
+  oficina   String?
+
+  criadoEm  DateTime       @default(now())
+
+  @@map("manutencoes")
+}
+
+model Revisao {
+  id          String   @id @default(uuid())
+
+  veiculoId   String
+  veiculo     Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+
+  nome        String
+  intervaloKm Int
+  ultimaKm    Int
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@map("revisoes")
+}

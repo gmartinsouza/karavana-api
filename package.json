@@ -1,0 +1,30 @@
+{
+  "name": "karavana",
+  "type": "module",
+  "private": true,
+    "scripts": {
+    "typecheck": "bun check",
+    "dev": "bun --watch src/server.ts",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio",
+    "test": "bun test",
+    "db:test:migrate": "bun --env-file=.env.test run prisma migrate deploy"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "dotenv": "^18.0.10",
+    "prisma": "7.10.1"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "@fastify/jwt": "^10.2.9",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.12.10",
+    "zod": "^4.6.7"
+  }
+}
