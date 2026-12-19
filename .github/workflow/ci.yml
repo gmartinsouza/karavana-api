@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: karavana_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d karavana_teste"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/karavana_teste
+      JWT_SECRET: segredo-usado-so-no-ci
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+      - name: Gerar o cliente do Prisma
+        run: bun run db:generate
+      - name: Criar as tabelas
+        run: bunx prisma migrate deploy
+      - name: Conferir os tipos
+        run: bun run typecheck
+      - name: Rodar os testes
+        run: bun run test
+
+  docker:
+    runs-on: ubuntu-latest
+
+    env:
+      POSTGRES_PASSWORD: senha-usada-so-no-ci
+      JWT_SECRET: segredo-usado-so-no-ci
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir a imagem e ligar os containers
+        run: docker compose up -d --build --wait
+      - name: Testar a rota /health
+        run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:4000/health
+      - name: Mostrar os logs se algo falhar
+        if: failure()
+        run: docker compose logs
