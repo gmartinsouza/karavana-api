@@ -1,5 +1,7 @@
 # Karavana API
 
+[![CI](https://github.com/gmartinsouza/karavana-api/actions/workflows/ci.yml/badge.svg)](https://github.com/gmartinsouza/karavana-api/actions/workflows/ci.yml)
+
 API REST para controlar os gastos e a manutenção de veículos. Cada usuário cadastra os seus carros e registra abastecimentos, manutenções e revisões. A API calcula o valor de cada abastecimento, mantém o km do carro atualizado e avisa quando uma revisão está próxima ou atrasada.
 
 ## Tecnologias
